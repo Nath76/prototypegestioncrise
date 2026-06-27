@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>L'évaluation de l'action publique — IHEMI · Sécurité civile</title>
+<meta name="description" content="Quand les rapports d'auditeurs évaluent l'action publique : la vie des recommandations et le bilan d'étape des pactes capacitaires." />
+<style>html,body{margin:0;padding:0;background:#F1F0EA}</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const {
+  useState,
+  useMemo
+} = React;
+
+/* ================================================================== *
+ *  L'ÉVALUATION DE L'ACTION PUBLIQUE PAR LES RAPPORTS D'AUDITEURS
+ *  Sécurité civile — IHEMI
+ *   I.  La vie des recommandations  — suivi longitudinal animé (jalons)
+ *   II. Les pactes capacitaires     — bilan réflexif (cycle radial animé)
+ *  Données d'illustration. Animations coupées si prefers-reduced-motion.
+ * ================================================================== */
+
+const T = {
+  ground: "#F1F0EA",
+  paper: "#FBFAF6",
+  ink: "#16163D",
+  inkSoft: "#4A4A66",
+  bleu: "#000091",
+  hair: "rgba(22,22,61,0.12)",
+  vert: "#1E6B50",
+  ocre: "#9A6B12",
+  gris: "#9C988C",
+  bordeaux: "#7A2238",
+  fruit: "#C25E2E"
+};
+function Fonts() {
+  return /*#__PURE__*/React.createElement("style", null, `
+      @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+      *{box-sizing:border-box}
+      @keyframes pulse {0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18);opacity:1}}
+      @keyframes spin  {to{transform:rotate(360deg)}}
+      @keyframes bob   {0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+      @keyframes draw  {to{stroke-dashoffset:0}}
+      @keyframes fadein{from{opacity:0}to{opacity:1}}
+      .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.8s ease-in-out infinite}
+      .spin{transform-box:fill-box;transform-origin:50% 50%;animation:spin 22s linear infinite}
+      .bob{transform-box:fill-box;transform-origin:center;animation:bob 3.4s ease-in-out infinite}
+      .thread{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s ease-out forwards}
+      .fadein{opacity:0;animation:fadein .5s ease-out forwards}
+      .card-rise{transition:transform .15s ease, box-shadow .15s ease}
+      @media (prefers-reduced-motion: reduce){
+        .pulse,.spin,.bob{animation:none!important}
+        .thread{stroke-dashoffset:0!important;animation:none!important}
+        .fadein{opacity:1!important;animation:none!important}
+      }
+    `);
+}
+function Metrics({
+  items
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 1,
+      background: T.hair,
+      border: `1px solid ${T.hair}`,
+      borderRadius: 8,
+      overflow: "hidden",
+      marginBottom: 22
+    }
+  }, items.map((m, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      flex: "1 1 180px",
+      background: m.strong ? `${m.color || T.bleu}0F` : T.paper,
+      padding: "18px 20px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 34,
+      fontWeight: 600,
+      lineHeight: 1,
+      color: m.color || T.bleu
+    }
+  }, m.big), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 600,
+      marginTop: 8,
+      color: T.ink
+    }
+  }, m.lab), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: T.inkSoft,
+      marginTop: 2
+    }
+  }, m.sub))));
+}
+function Drawer({
+  onClose,
+  eyebrow,
+  title,
+  sub,
+  accent,
+  children
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: onClose,
+    style: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(22,22,61,0.4)",
+      zIndex: 60,
+      display: "flex",
+      justifyContent: "flex-end"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: e => e.stopPropagation(),
+    style: {
+      width: "min(470px,100%)",
+      background: T.paper,
+      height: "100%",
+      overflowY: "auto",
+      padding: "28px 26px",
+      boxShadow: "-12px 0 40px rgba(0,0,0,.18)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: ".06em",
+      color: accent || T.bleu,
+      fontWeight: 600
+    }
+  }, eyebrow), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontWeight: 500,
+      fontSize: 22,
+      lineHeight: 1.22,
+      margin: "6px 0 0"
+    }
+  }, title), sub && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: T.inkSoft,
+      marginTop: 6
+    }
+  }, sub)), /*#__PURE__*/React.createElement("button", {
+    onClick: onClose,
+    "aria-label": "Fermer",
+    style: {
+      border: "none",
+      background: "transparent",
+      fontSize: 24,
+      cursor: "pointer",
+      color: T.inkSoft,
+      lineHeight: 1
+    }
+  }, "×")), children));
+}
+function BackLink({
+  go
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: () => go("home"),
+    style: {
+      background: "transparent",
+      border: "none",
+      cursor: "pointer",
+      color: T.bleu,
+      fontFamily: "Inter, sans-serif",
+      fontSize: 13,
+      fontWeight: 600,
+      padding: "4px 0",
+      marginBottom: 14
+    }
+  }, "‹ Accueil");
+}
+function Cta({
+  onClick,
+  children,
+  primary
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 13.5,
+      fontWeight: 600,
+      padding: "11px 20px",
+      borderRadius: 8,
+      cursor: "pointer",
+      border: primary ? "none" : `1.5px solid ${T.bleu}`,
+      background: primary ? T.bleu : "transparent",
+      color: primary ? "#fff" : T.bleu
+    }
+  }, children);
+}
+function Leg({
+  color,
+  label,
+  filled
+}) {
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 11,
+      height: 11,
+      borderRadius: "50%",
+      background: filled ? color : T.paper,
+      border: `2px solid ${color}`,
+      display: "inline-block"
+    }
+  }), label);
+}
+
+/* ================================================================== *
+ *  VOLET I — LA VIE DES RECOMMANDATIONS (suivi longitudinal, jalons)
+ * ================================================================== */
+
+const STAT = {
+  miseenoeuvre: {
+    label: "Mise en œuvre",
+    color: T.vert
+  },
+  encours: {
+    label: "En cours de mise en œuvre",
+    color: T.ocre
+  },
+  actualite: {
+    label: "Non mise en œuvre, d'actualité",
+    color: T.bleu
+  },
+  abandonnee: {
+    label: "Abandonnée",
+    color: T.gris
+  }
+};
+const JALON = {
+  emise: {
+    label: "Émise",
+    color: T.inkSoft
+  },
+  partielle: {
+    label: "Mise en œuvre partielle",
+    color: T.ocre
+  },
+  miseenoeuvre: {
+    label: "Mise en œuvre",
+    color: T.vert
+  },
+  reportee: {
+    label: "Remarquée mais reportée",
+    color: T.bordeaux
+  },
+  reflexion: {
+    label: "En cours de réflexion",
+    color: T.ocre
+  },
+  abandon: {
+    label: "Écartée",
+    color: T.gris
+  },
+  actualite: {
+    label: "Remise à l'actualité",
+    color: T.bleu
+  }
+};
+const SUJETS = ["Intégration au dispositif", "Formation & commandement", "Reconnaissance & moyens", "Rôle auprès des populations", "Coordination interservices"];
+const RECOS = {
+  "A-01": {
+    short: "Plans ORSEC",
+    sujet: "Intégration au dispositif",
+    label: "Intégrer les associations agréées dans les plans ORSEC",
+    source: "IGSC",
+    statut: "miseenoeuvre",
+    jalons: [{
+      y: 2015,
+      k: "emise",
+      n: "Constat d'un recours improvisé aux associations."
+    }, {
+      y: 2018,
+      k: "partielle",
+      n: "Intégration dans quelques départements pilotes."
+    }, {
+      y: 2021,
+      k: "miseenoeuvre",
+      n: "Généralisée dans la planification ORSEC."
+    }],
+    results: ["Associations intégrées aux exercices", "Mobilisation plus fluide lors des inondations"]
+  },
+  "A-02": {
+    short: "Conventions",
+    sujet: "Intégration au dispositif",
+    label: "Conventionner le recours aux associations (niveau départemental)",
+    source: "IGA",
+    statut: "miseenoeuvre",
+    jalons: [{
+      y: 2017,
+      k: "emise",
+      n: "Mobilisation au cas par cas, sans cadre."
+    }, {
+      y: 2020,
+      k: "partielle",
+      n: "Premières conventions départementales."
+    }, {
+      y: 2023,
+      k: "miseenoeuvre",
+      n: "Conventionnement généralisé."
+    }],
+    results: ["Cadre clair de mobilisation", "Délais d'engagement réduits"]
+  },
+  "A-11": {
+    short: "Annuaire partagé",
+    sujet: "Intégration au dispositif",
+    label: "Annuaire opérationnel partagé des moyens associatifs",
+    source: "IGSC",
+    statut: "encours",
+    jalons: [{
+      y: 2021,
+      k: "emise",
+      n: "Besoin d'un référentiel commun des moyens."
+    }, {
+      y: 2024,
+      k: "partielle",
+      n: "Annuaire pilote dans trois zones."
+    }]
+  },
+  "A-05": {
+    short: "Formation",
+    sujet: "Formation & commandement",
+    label: "Mutualiser la formation entre services publics et associations",
+    source: "IGSC",
+    statut: "encours",
+    jalons: [{
+      y: 2019,
+      k: "emise",
+      n: "Formations cloisonnées entre SDIS et associations."
+    }, {
+      y: 2023,
+      k: "partielle",
+      n: "Premiers stages conjoints."
+    }],
+    results: ["Premiers stages conjoints SDIS – associations"]
+  },
+  "A-06": {
+    short: "Commandement",
+    sujet: "Formation & commandement",
+    label: "Clarifier la place des associations dans la chaîne de commandement",
+    source: "IGA",
+    statut: "encours",
+    jalons: [{
+      y: 2019,
+      k: "emise",
+      n: "Position des associations floue en opération."
+    }, {
+      y: 2024,
+      k: "reflexion",
+      n: "Doctrine d'emploi en cours d'élaboration."
+    }]
+  },
+  "A-04": {
+    short: "Financement",
+    sujet: "Reconnaissance & moyens",
+    label: "Clarifier le financement des associations mobilisées en crise",
+    source: "Cour des comptes",
+    statut: "abandonnee",
+    jalons: [{
+      y: 2015,
+      k: "emise",
+      n: "Prise en charge des coûts incertaine."
+    }, {
+      y: 2019,
+      k: "reportee",
+      n: "Sujet renvoyé à plus tard."
+    }, {
+      y: 2021,
+      k: "abandon",
+      n: "Mis de côté faute d'arbitrage."
+    }]
+  },
+  "A-03": {
+    short: "Bénévolat",
+    sujet: "Reconnaissance & moyens",
+    label: "Reconnaître l'engagement bénévole (formation, équivalences)",
+    source: "IGA",
+    statut: "abandonnee",
+    jalons: [{
+      y: 2017,
+      k: "emise",
+      n: "Compétences des bénévoles peu reconnues."
+    }, {
+      y: 2021,
+      k: "reportee",
+      n: "Maintenue à l'agenda, sans dispositif."
+    }, {
+      y: 2024,
+      k: "abandon",
+      n: "Déclarée caduque après la réforme du statut."
+    }],
+    actualisation: {
+      type: "caduque",
+      text: "Déclarée non pertinente : la réforme du statut de bénévole l'a rendue sans objet."
+    }
+  },
+  "A-12": {
+    short: "Employeurs",
+    sujet: "Reconnaissance & moyens",
+    label: "Indemniser les employeurs de bénévoles mobilisés",
+    source: "Cour des comptes",
+    statut: "actualite",
+    jalons: [{
+      y: 2023,
+      k: "emise",
+      n: "Charge supportée par les employeurs de bénévoles."
+    }, {
+      y: 2026,
+      k: "actualite",
+      n: "Remise en avant par le rapport."
+    }],
+    actualisation: {
+      type: "nouvelle",
+      text: "Nouvelle préconisation : un mécanisme de compensation pour les employeurs."
+    }
+  },
+  "A-07": {
+    short: "Soutien durable",
+    sujet: "Rôle auprès des populations",
+    label: "Élargir le rôle des associations au soutien des populations",
+    source: "IGSC",
+    statut: "actualite",
+    jalons: [{
+      y: 2018,
+      k: "emise",
+      n: "Rôle limité au secours immédiat."
+    }, {
+      y: 2021,
+      k: "reportee",
+      n: "Élargissement renvoyé."
+    }, {
+      y: 2026,
+      k: "actualite",
+      n: "Au cœur de l'actualité du rapport."
+    }],
+    actualisation: {
+      type: "nouvelle",
+      text: "Nouvelle préconisation : inscrire le soutien durable dans une charte départementale."
+    }
+  },
+  "A-08": {
+    short: "Prévention",
+    sujet: "Rôle auprès des populations",
+    label: "Faire des associations un acteur de la préparation des citoyens",
+    source: "IGA",
+    statut: "actualite",
+    jalons: [{
+      y: 2021,
+      k: "emise",
+      n: "Associations mobilisées seulement en crise."
+    }, {
+      y: 2024,
+      k: "reflexion",
+      n: "Ancrage local sous-exploité en prévention."
+    }, {
+      y: 2026,
+      k: "actualite",
+      n: "Mise en avant comme acteur de prévention."
+    }],
+    actualisation: {
+      type: "nouvelle",
+      text: "Nouvelle préconisation : un programme associatif de sensibilisation au risque."
+    }
+  },
+  "A-09": {
+    short: "Plateforme renforts",
+    sujet: "Coordination interservices",
+    label: "Plateforme commune d'engagement des renforts",
+    source: "IGSC",
+    statut: "miseenoeuvre",
+    jalons: [{
+      y: 2020,
+      k: "emise",
+      n: "Engagement des renforts dispersé."
+    }, {
+      y: 2023,
+      k: "partielle",
+      n: "Expérimentation régionale."
+    }, {
+      y: 2025,
+      k: "miseenoeuvre",
+      n: "Déploiement national."
+    }],
+    results: ["Engagement des renforts centralisé", "Suivi en temps réel des moyens"]
+  },
+  "A-10": {
+    short: "Référent en crise",
+    sujet: "Coordination interservices",
+    label: "Référent associatif en cellule de crise",
+    source: "IGA",
+    statut: "encours",
+    jalons: [{
+      y: 2022,
+      k: "emise",
+      n: "Pas d'interlocuteur associatif identifié en cellule."
+    }, {
+      y: 2025,
+      k: "reflexion",
+      n: "Fonction de référent en cours de définition."
+    }]
+  }
+};
+function Half({
+  x,
+  y,
+  r,
+  color
+}) {
+  return /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+    cx: x,
+    cy: y,
+    r: r,
+    fill: T.paper,
+    stroke: color,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("path", {
+    d: `M ${x} ${y - r} A ${r} ${r} 0 0 0 ${x} ${y + r} Z`,
+    fill: color
+  }));
+}
+function VieLongitudinal({
+  go
+}) {
+  const [sel, setSel] = useState(null);
+  const [sujet, setSujet] = useState("Tous les sujets");
+  const lanes = useMemo(() => {
+    return Object.entries(RECOS).map(([id, r]) => ({
+      id,
+      year: r.jalons[0].y,
+      ...r
+    })).filter(l => sujet === "Tous les sujets" || l.sujet === sujet).sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+  }, [sujet]);
+  const all = Object.values(RECOS);
+  const totalResults = all.reduce((s, r) => s + (r.results?.length || 0), 0);
+  const actualisations = all.filter(r => r.actualisation).length;
+  const partielles = all.filter(r => r.jalons.some(j => j.k === "partielle")).length;
+  const r = sel ? RECOS[sel] : null;
+  const X0 = 2015,
+    NOW = 2026,
+    GUTTER = 300,
+    TLW = 720,
+    ROW = 50,
+    AXIS = 46;
+  const xOf = y => 50 + (y - X0) / (NOW - X0) * (TLW - 90 - 50);
+  const xNow = xOf(NOW);
+  const laneY = i => AXIS + i * ROW + ROW / 2;
+  const H = AXIS + lanes.length * ROW + 12;
+  const TICKS = [2015, 2018, 2021, 2024, 2026];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 1160,
+      margin: "0 auto",
+      padding: "clamp(16px,3vw,40px) clamp(20px,4vw,48px) 56px"
+    }
+  }, /*#__PURE__*/React.createElement(BackLink, {
+    go: go
+  }), /*#__PURE__*/React.createElement("header", {
+    style: {
+      marginBottom: 22
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: ".18em",
+      textTransform: "uppercase",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 10
+    }
+  }, "Volet I · Les associations dans la gestion de crise"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontWeight: 500,
+      fontSize: "clamp(28px,4.8vw,50px)",
+      lineHeight: 1.04,
+      margin: 0,
+      letterSpacing: "-0.01em"
+    }
+  }, "La vie des recommandations"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: "clamp(15px,2vw,18px)",
+      color: T.inkSoft,
+      maxWidth: 720,
+      marginTop: 14,
+      lineHeight: 1.5
+    }
+  }, "Chaque recommandation est suivie comme un fil tendu dans le temps, jalonné de ses étapes : émission, mise en œuvre partielle, mise en œuvre, report, réactivation… jusqu'au constat de l'auditeur. La couleur du fil dit le statut, ses jalons la trajectoire. ", /*#__PURE__*/React.createElement("em", null, "Aucun fil ne se perd : tout est suivi."))), /*#__PURE__*/React.createElement(Metrics, {
+    items: [{
+      big: "100 %",
+      lab: "des recommandations ont un devenir documenté",
+      sub: "aucune n'est restée sans réponse",
+      color: T.bleu,
+      strong: true
+    }, {
+      big: partielles,
+      lab: "mises en œuvre partielles",
+      sub: "un jalon, pas un statut final",
+      color: T.ocre
+    }, {
+      big: totalResults,
+      lab: "résultats tracés",
+      sub: "au bout des fils mis en œuvre",
+      color: T.vert
+    }, {
+      big: actualisations,
+      lab: "actualisations",
+      sub: "nouvelle préconisation ou caducité"
+    }]
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 12,
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("label", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 10,
+      fontFamily: "Inter, sans-serif",
+      fontSize: 13,
+      color: T.ink
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 600
+    }
+  }, "Sujet :"), /*#__PURE__*/React.createElement("select", {
+    value: sujet,
+    onChange: e => {
+      setSujet(e.target.value);
+      setSel(null);
+    },
+    style: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: T.bleu,
+      background: T.paper,
+      border: `1.5px solid ${T.bleu}`,
+      borderRadius: 8,
+      padding: "9px 14px",
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("option", null, "Tous les sujets"), SUJETS.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s
+  }, s))), /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: T.inkSoft,
+      fontSize: 12
+    }
+  }, lanes.length, " recommandation", lanes.length > 1 ? "s" : "")), sujet !== "Tous les sujets" && /*#__PURE__*/React.createElement(Cta, {
+    onClick: () => setSujet("Tous les sujets")
+  }, "Voir tous les sujets")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: T.paper,
+      border: `1px solid ${T.hair}`,
+      borderRadius: 8,
+      overflowX: "auto"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      width: GUTTER + TLW,
+      minWidth: GUTTER + TLW
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: GUTTER,
+      paddingTop: AXIS,
+      borderRight: `1px solid ${T.hair}`,
+      flexShrink: 0
+    }
+  }, lanes.map(l => /*#__PURE__*/React.createElement("button", {
+    key: l.id,
+    onClick: () => setSel(l.id),
+    style: {
+      height: ROW,
+      width: "100%",
+      textAlign: "left",
+      padding: "0 16px",
+      background: sel === l.id ? `${STAT[l.statut].color}12` : "transparent",
+      border: "none",
+      borderTop: `1px solid ${T.hair}`,
+      cursor: "pointer",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 7
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 10.5,
+      fontWeight: 600,
+      color: T.bleu
+    }
+  }, l.id), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: STAT[l.statut].color,
+      display: "inline-block"
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 13.5,
+      color: T.ink,
+      lineHeight: 1.15,
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      whiteSpace: "nowrap"
+    }
+  }, l.short)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 9.5,
+      color: T.inkSoft,
+      marginTop: 2
+    }
+  }, l.sujet)))), /*#__PURE__*/React.createElement("svg", {
+    viewBox: `0 0 ${TLW} ${H}`,
+    width: TLW,
+    height: H,
+    style: {
+      display: "block"
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("linearGradient", {
+    id: "fadeGris",
+    x1: "0",
+    y1: "0",
+    x2: "1",
+    y2: "0"
+  }, /*#__PURE__*/React.createElement("stop", {
+    offset: "0%",
+    stopColor: T.gris
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "55%",
+    stopColor: T.gris
+  }), /*#__PURE__*/React.createElement("stop", {
+    offset: "100%",
+    stopColor: T.gris,
+    stopOpacity: "0"
+  }))), TICKS.map(y => /*#__PURE__*/React.createElement("g", {
+    key: y
+  }, /*#__PURE__*/React.createElement("line", {
+    x1: xOf(y),
+    y1: 26,
+    x2: xOf(y),
+    y2: H - 6,
+    stroke: T.hair,
+    strokeWidth: "1",
+    strokeDasharray: "2 5"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: xOf(y),
+    y: 18,
+    textAnchor: "middle",
+    fontFamily: "Spectral, Georgia, serif",
+    fontSize: "12",
+    fontWeight: "600",
+    fill: T.bleu
+  }, y))), /*#__PURE__*/React.createElement("line", {
+    x1: xNow,
+    y1: 26,
+    x2: xNow,
+    y2: H - 6,
+    stroke: T.bleu,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: xNow,
+    y: 18,
+    textAnchor: "middle",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "9",
+    fontWeight: "600",
+    fill: T.bleu
+  }, "constat de l'auditeur"), lanes.map((l, i) => {
+    const y = laneY(i),
+      st = STAT[l.statut],
+      dry = l.statut === "abandonnee";
+    const xs = xOf(l.jalons[0].y),
+      xl = xOf(l.jalons[l.jalons.length - 1].y);
+    const active = sel === l.id,
+      delay = `${0.05 + i * 0.07}s`,
+      fdelay = `${0.7 + i * 0.06}s`;
+    return /*#__PURE__*/React.createElement("g", {
+      key: l.id,
+      style: {
+        cursor: "pointer"
+      },
+      onClick: () => setSel(l.id)
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: 0,
+      y: y - ROW / 2,
+      width: TLW,
+      height: ROW,
+      fill: "transparent"
+    }), !dry && xl < xNow && /*#__PURE__*/React.createElement("line", {
+      x1: xl,
+      y1: y,
+      x2: xNow,
+      y2: y,
+      stroke: st.color,
+      strokeWidth: "1.4",
+      strokeDasharray: "2 4",
+      opacity: "0.35",
+      className: "fadein",
+      style: {
+        animationDelay: fdelay
+      }
+    }), /*#__PURE__*/React.createElement("path", {
+      d: `M ${xs} ${y} L ${xl} ${y}`,
+      pathLength: "1",
+      fill: "none",
+      stroke: dry ? "url(#fadeGris)" : st.color,
+      strokeWidth: active ? 4.5 : 3,
+      strokeLinecap: "round",
+      className: "thread",
+      style: {
+        animationDelay: delay
+      }
+    }), /*#__PURE__*/React.createElement("g", {
+      className: "fadein",
+      style: {
+        animationDelay: fdelay
+      }
+    }, l.jalons.slice(0, -1).map((j, k) => {
+      const jx = xOf(j.y),
+        jm = JALON[j.k];
+      return /*#__PURE__*/React.createElement("g", {
+        key: k
+      }, /*#__PURE__*/React.createElement("title", null, `${j.y} — ${jm.label} : ${j.n}`), j.k === "emise" && /*#__PURE__*/React.createElement("circle", {
+        cx: jx,
+        cy: y,
+        r: 4,
+        fill: T.paper,
+        stroke: T.inkSoft,
+        strokeWidth: "1.4"
+      }), j.k === "partielle" && /*#__PURE__*/React.createElement(Half, {
+        x: jx,
+        y: y,
+        r: 4.6,
+        color: jm.color
+      }), j.k !== "emise" && j.k !== "partielle" && /*#__PURE__*/React.createElement("circle", {
+        cx: jx,
+        cy: y,
+        r: 3.6,
+        fill: jm.color
+      }));
+    }), l.statut === "miseenoeuvre" && /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: active ? 8 : 6.5,
+      fill: st.color,
+      stroke: "#fff",
+      strokeWidth: "2"
+    }), l.statut === "encours" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: active ? 8 : 7,
+      fill: T.paper,
+      stroke: st.color,
+      strokeWidth: "2.6"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: 2.4,
+      fill: st.color
+    })), l.statut === "actualite" && /*#__PURE__*/React.createElement("g", {
+      className: "pulse"
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: active ? 9 : 7.5,
+      fill: T.paper,
+      stroke: st.color,
+      strokeWidth: "2.6"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: 3,
+      fill: st.color
+    })), l.statut === "abandonnee" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("circle", {
+      cx: xl,
+      cy: y,
+      r: 6.5,
+      fill: "#EAE8E2",
+      stroke: st.color,
+      strokeWidth: "1.6"
+    }), l.actualisation?.type === "caduque" && /*#__PURE__*/React.createElement("text", {
+      x: xl,
+      y: y + 3.5,
+      textAnchor: "middle",
+      fontSize: "10",
+      fill: st.color
+    }, "×")), l.results && l.results.slice(0, 3).map((_, k) => /*#__PURE__*/React.createElement("circle", {
+      key: k,
+      cx: xl + 14 + k * 9,
+      cy: y,
+      r: 3.2,
+      fill: T.fruit,
+      stroke: "#fff",
+      strokeWidth: "0.7",
+      className: "bob",
+      style: {
+        animationDelay: `${k * 0.4}s`
+      }
+    })), l.actualisation?.type === "nouvelle" && /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
+      d: `M ${xl} ${y} q 14 -2 22 -16`,
+      fill: "none",
+      stroke: T.bleu,
+      strokeWidth: "1.8",
+      strokeDasharray: "3 3"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: xl + 24,
+      cy: y - 18,
+      r: 5.5,
+      fill: T.paper,
+      stroke: T.bleu,
+      strokeWidth: "1.6"
+    }), /*#__PURE__*/React.createElement("text", {
+      x: xl + 24,
+      y: y - 14.5,
+      textAnchor: "middle",
+      fontSize: "9",
+      fontWeight: "700",
+      fill: T.bleu
+    }, "+"))));
+  })))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 18,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "12px 24px",
+      fontSize: 11.5,
+      color: T.inkSoft
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 13,
+      flexWrap: "wrap",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 600,
+      color: T.ink,
+      textTransform: "uppercase",
+      letterSpacing: ".06em",
+      fontSize: 10.5
+    }
+  }, "Jalons :"), /*#__PURE__*/React.createElement(Leg, {
+    color: T.inkSoft,
+    label: "○ émise"
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.ocre,
+    label: "◐ mise en œuvre partielle",
+    filled: true
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.bordeaux,
+    label: "reportée",
+    filled: true
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.gris,
+    label: "écartée",
+    filled: true
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 13,
+      flexWrap: "wrap",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontWeight: 600,
+      color: T.ink,
+      textTransform: "uppercase",
+      letterSpacing: ".06em",
+      fontSize: 10.5
+    }
+  }, "Statut & apport :"), /*#__PURE__*/React.createElement(Leg, {
+    color: T.vert,
+    label: "mise en œuvre",
+    filled: true
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.bleu,
+    label: "d'actualité"
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.fruit,
+    label: "fruits = résultats",
+    filled: true
+  }), /*#__PURE__*/React.createElement(Leg, {
+    color: T.bleu,
+    label: "+ nouvelle préco."
+  }))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 11,
+      color: T.inkSoft,
+      marginTop: 14,
+      fontStyle: "italic"
+    }
+  }, "Données d'illustration. Cliquez un fil pour la trajectoire complète et l'apport de l'auditeur."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 12,
+      marginTop: 28,
+      paddingTop: 22,
+      borderTop: `1px solid ${T.hair}`
+    }
+  }, /*#__PURE__*/React.createElement(Cta, {
+    primary: true,
+    onClick: () => go("bilan")
+  }, "Voir le bilan des pactes capacitaires →"), /*#__PURE__*/React.createElement(Cta, {
+    onClick: () => go("home")
+  }, "Retour à l'accueil")), r && /*#__PURE__*/React.createElement(Drawer, {
+    onClose: () => setSel(null),
+    eyebrow: `${sel} · ${r.short}`,
+    title: r.label,
+    sub: /*#__PURE__*/React.createElement("span", null, "Recommandée en ", r.jalons[0].y, " par ", /*#__PURE__*/React.createElement("strong", null, r.source), " · ", r.sujet)
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      display: "inline-block",
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: STAT[r.statut].color,
+      background: `${STAT[r.statut].color}16`,
+      padding: "5px 12px",
+      borderRadius: 5
+    }
+  }, STAT[r.statut].label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: `1px solid ${T.hair}`,
+      marginTop: 18,
+      paddingTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.inkSoft,
+      fontWeight: 600,
+      marginBottom: 12
+    }
+  }, "Trajectoire — les jalons"), r.jalons.map((j, i) => {
+    const jm = JALON[j.k];
+    return /*#__PURE__*/React.createElement("div", {
+      key: i,
+      style: {
+        display: "flex",
+        gap: 14,
+        paddingBottom: 14
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center"
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      style: {
+        width: 22,
+        height: 22,
+        borderRadius: "50%",
+        border: `1.5px solid ${jm.color}`,
+        background: j.k === "miseenoeuvre" || j.k === "partielle" ? jm.color : T.paper,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexShrink: 0
+      }
+    }), i < r.jalons.length - 1 && /*#__PURE__*/React.createElement("span", {
+      style: {
+        width: 1,
+        flex: 1,
+        minHeight: 14,
+        background: T.hair,
+        marginTop: 2
+      }
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "Spectral, Georgia, serif",
+        fontWeight: 600,
+        fontSize: 14.5
+      }
+    }, j.y, " · ", /*#__PURE__*/React.createElement("span", {
+      style: {
+        color: jm.color
+      }
+    }, jm.label)), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 12.5,
+        color: T.inkSoft,
+        marginTop: 2,
+        lineHeight: 1.4
+      }
+    }, j.n)));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: `1px solid ${T.hair}`,
+      marginTop: 6,
+      paddingTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.inkSoft,
+      fontWeight: 600,
+      marginBottom: 10
+    }
+  }, "L'apport de l'auditeur"), r.results && /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${T.vert}22`,
+      background: `${T.vert}0A`,
+      borderRadius: 8,
+      padding: "12px 14px",
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".07em",
+      color: T.vert,
+      fontWeight: 600,
+      marginBottom: 7
+    }
+  }, "Résultats tracés"), r.results.map((e, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 8,
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 14,
+      lineHeight: 1.4,
+      marginBottom: 5
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: T.fruit
+    }
+  }, "●"), /*#__PURE__*/React.createElement("span", null, e)))), r.actualisation?.type === "nouvelle" && /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${T.bleu}22`,
+      background: `${T.bleu}0A`,
+      borderRadius: 8,
+      padding: "12px 14px",
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".07em",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 6
+    }
+  }, "Actualisation — nouvelle préconisation"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 14.5,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, r.actualisation.text)), r.actualisation?.type === "caduque" && /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${T.gris}55`,
+      background: `${T.gris}14`,
+      borderRadius: 8,
+      padding: "12px 14px",
+      marginBottom: 10
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".07em",
+      color: T.inkSoft,
+      fontWeight: 600,
+      marginBottom: 6
+    }
+  }, "Actualisation — déclarée non pertinente"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 14.5,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, r.actualisation.text), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 12,
+      color: T.inkSoft,
+      fontStyle: "italic",
+      marginTop: 8,
+      marginBottom: 0
+    }
+  }, "Retirer une recommandation devenue inutile est un acte de suivi à part entière.")), !r.results && !r.actualisation && /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 14,
+      color: T.inkSoft,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, "Pas de nouvelle préconisation ici : l'auditeur acte le statut et en garde la mémoire. La trace elle-même est l'apport."))));
+}
+
+/* ================================================================== *
+ *  VOLET II — LES PACTES CAPACITAIRES (cycle radial animé)
+ * ================================================================== */
+
+const VERD = {
+  acquis: {
+    label: "Acquis confirmé",
+    color: T.vert
+  },
+  vigilance: {
+    label: "Point de vigilance",
+    color: T.ocre
+  },
+  anglemort: {
+    label: "Angle mort",
+    color: T.bordeaux
+  },
+  ajustement: {
+    label: "Ajustement proposé",
+    color: T.bleu
+  }
+};
+const LOOP = ["Action", "Mise en œuvre", "Enseignement", "Réorientation"];
+const DIMENSIONS = [{
+  name: "Gouvernance partagée",
+  verdict: "acquis",
+  ens: "Les instances conjointes structurent un dialogue qui n'existait pas avant les pactes.",
+  reo: "Étendre la co-décision aux choix d'investissement."
+}, {
+  name: "Financement & soutenabilité",
+  verdict: "vigilance",
+  ens: "Le cofinancement amorce la dynamique, mais sa pérennité au-delà de la phase initiale n'est pas garantie.",
+  reo: "Sécuriser un horizon pluriannuel."
+}, {
+  name: "Mutualisation des moyens",
+  verdict: "acquis",
+  ens: "La mise en commun d'équipements évite des doublons et accélère le déploiement.",
+  reo: "Passer des équipements aux compétences rares."
+}, {
+  name: "Articulation des échelons",
+  verdict: "vigilance",
+  ens: "L'enchaînement commune – département – zone reste perfectible à la bascule en phase aiguë.",
+  reo: "Clarifier qui décide quoi à la montée en puissance."
+}, {
+  name: "Montée en compétence",
+  verdict: "anglemort",
+  ens: "La formation conjointe des acteurs locaux n'a pas été pensée comme une dimension des pactes.",
+  reo: "Inscrire un volet formation dès la conception."
+}, {
+  name: "Interopérabilité & doctrine",
+  verdict: "ajustement",
+  ens: "Les outils communs existent, mais les doctrines d'emploi locales divergent.",
+  reo: "Converger vers une doctrine de référence adaptable."
+}];
+function BilanRadial({
+  go
+}) {
+  const [sel, setSel] = useState(null);
+  const acquis = DIMENSIONS.filter(d => d.verdict === "acquis").length;
+  const attention = DIMENSIONS.filter(d => d.verdict === "vigilance" || d.verdict === "anglemort").length;
+  const ajust = DIMENSIONS.filter(d => d.verdict === "ajustement").length;
+  const cx = 450,
+    cy = 320,
+    R = 220,
+    ring = 96,
+    cardW = 188,
+    cardH = 62;
+  const pos = DIMENSIONS.map((d, i) => {
+    const a = (-90 + i * 60) * Math.PI / 180;
+    return {
+      ...d,
+      i,
+      x: cx + Math.cos(a) * R,
+      y: cy + Math.sin(a) * R,
+      rx: cx + Math.cos(a) * ring,
+      ry: cy + Math.sin(a) * ring
+    };
+  });
+  const d = sel != null ? DIMENSIONS[sel] : null;
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 1160,
+      margin: "0 auto",
+      padding: "clamp(16px,3vw,40px) clamp(20px,4vw,48px) 56px"
+    }
+  }, /*#__PURE__*/React.createElement(BackLink, {
+    go: go
+  }), /*#__PURE__*/React.createElement("header", {
+    style: {
+      marginBottom: 22
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: ".18em",
+      textTransform: "uppercase",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 10
+    }
+  }, "Volet II · Les pactes capacitaires"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontWeight: 500,
+      fontSize: "clamp(28px,4.8vw,50px)",
+      lineHeight: 1.04,
+      margin: 0,
+      letterSpacing: "-0.01em"
+    }
+  }, "Le bilan d'étape"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: "clamp(15px,2vw,18px)",
+      color: T.inkSoft,
+      maxWidth: 720,
+      marginTop: 14,
+      lineHeight: 1.5
+    }
+  }, "Évaluer non plus une recommandation, mais un dispositif : la coopération État – collectivités. Au centre, la ", /*#__PURE__*/React.createElement("em", null, "boucle réflexive"), " — action, mise en œuvre, enseignement, réorientation — qui tourne sans fin ; autour, les dimensions des pactes, chacune portant un enseignement et la réorientation qu'il appelle.")), /*#__PURE__*/React.createElement(Metrics, {
+    items: [{
+      big: DIMENSIONS.length,
+      lab: "dimensions évaluées",
+      sub: "le dispositif lu pièce par pièce"
+    }, {
+      big: acquis,
+      lab: "acquis confirmés",
+      sub: "ce que les pactes ont déjà produit",
+      color: T.vert
+    }, {
+      big: attention,
+      lab: "points d'attention",
+      sub: "vigilances et angles morts",
+      color: T.bordeaux
+    }, {
+      big: ajust,
+      lab: "ajustements proposés",
+      sub: "la réorientation du dispositif",
+      color: T.bleu
+    }]
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: T.paper,
+      border: `1px solid ${T.hair}`,
+      borderRadius: 8,
+      overflowX: "auto",
+      padding: "8px 0"
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 900 660",
+    width: "100%",
+    style: {
+      display: "block",
+      minWidth: 720
+    }
+  }, /*#__PURE__*/React.createElement("defs", null, /*#__PURE__*/React.createElement("marker", {
+    id: "cyc",
+    viewBox: "0 0 10 10",
+    refX: "5",
+    refY: "5",
+    markerWidth: "7",
+    markerHeight: "7",
+    orient: "auto"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "M0,0 L10,5 L0,10 z",
+    fill: T.bleu
+  }))), pos.map(p => /*#__PURE__*/React.createElement("line", {
+    key: "s" + p.i,
+    x1: p.rx,
+    y1: p.ry,
+    x2: p.x,
+    y2: p.y,
+    stroke: `${VERD[p.verdict].color}55`,
+    strokeWidth: "2"
+  })), /*#__PURE__*/React.createElement("circle", {
+    cx: cx,
+    cy: cy,
+    r: ring,
+    fill: "none",
+    stroke: T.hair,
+    strokeWidth: "1.5"
+  }), /*#__PURE__*/React.createElement("g", {
+    className: "spin"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: cx,
+    cy: cy,
+    r: ring,
+    fill: "none",
+    stroke: T.bleu,
+    strokeWidth: "2.4",
+    strokeDasharray: "40 18",
+    strokeLinecap: "round",
+    opacity: "0.55",
+    markerEnd: "url(#cyc)"
+  })), /*#__PURE__*/React.createElement("circle", {
+    cx: cx,
+    cy: cy,
+    r: ring - 26,
+    fill: T.paper,
+    stroke: T.hair,
+    strokeWidth: "1"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: cx,
+    y: cy - 8,
+    textAnchor: "middle",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "10",
+    letterSpacing: ".08em",
+    fill: T.inkSoft
+  }, "BOUCLE RÉFLEXIVE"), /*#__PURE__*/React.createElement("text", {
+    x: cx,
+    y: cy + 12,
+    textAnchor: "middle",
+    fontFamily: "Spectral, Georgia, serif",
+    fontSize: "17",
+    fontWeight: "600",
+    fill: T.ink
+  }, "Pactes"), /*#__PURE__*/React.createElement("text", {
+    x: cx,
+    y: cy + 32,
+    textAnchor: "middle",
+    fontFamily: "Spectral, Georgia, serif",
+    fontSize: "17",
+    fontWeight: "600",
+    fill: T.ink
+  }, "capacitaires"), LOOP.map((s, k) => {
+    const a = (-90 + k * 90) * Math.PI / 180;
+    const px = cx + Math.cos(a) * (ring - 12);
+    const py = cy + Math.sin(a) * (ring - 12);
+    return /*#__PURE__*/React.createElement("text", {
+      key: k,
+      x: px,
+      y: py + 3,
+      textAnchor: "middle",
+      fontFamily: "Inter, sans-serif",
+      fontSize: "9.5",
+      fontWeight: "600",
+      fill: k === 3 ? T.bleu : T.inkSoft
+    }, s);
+  }), pos.map(p => {
+    const v = VERD[p.verdict];
+    const active = sel === p.i;
+    return /*#__PURE__*/React.createElement("g", {
+      key: p.i,
+      style: {
+        cursor: "pointer"
+      },
+      onClick: () => setSel(p.i)
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: p.x - cardW / 2,
+      y: p.y - cardH / 2,
+      width: cardW,
+      height: cardH,
+      rx: 9,
+      fill: T.paper,
+      stroke: v.color,
+      strokeWidth: active ? 2.4 : 1.4
+    }), /*#__PURE__*/React.createElement("rect", {
+      x: p.x - cardW / 2,
+      y: p.y - cardH / 2,
+      width: 4,
+      height: cardH,
+      rx: 2,
+      fill: v.color
+    }), /*#__PURE__*/React.createElement("text", {
+      x: p.x - cardW / 2 + 16,
+      y: p.y - 6,
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: "13.5",
+      fontWeight: "600",
+      fill: T.ink
+    }, p.name), /*#__PURE__*/React.createElement("circle", {
+      cx: p.x - cardW / 2 + 20,
+      cy: p.y + 13,
+      r: 4,
+      fill: v.color
+    }), /*#__PURE__*/React.createElement("text", {
+      x: p.x - cardW / 2 + 30,
+      y: p.y + 17,
+      fontFamily: "Inter, sans-serif",
+      fontSize: "10.5",
+      fill: v.color,
+      fontWeight: "600"
+    }, v.label));
+  }))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16,
+      display: "flex",
+      flexWrap: "wrap",
+      gap: "10px 22px",
+      fontSize: 11.5,
+      color: T.inkSoft
+    }
+  }, Object.values(VERD).map(v => /*#__PURE__*/React.createElement(Leg, {
+    key: v.label,
+    color: v.color,
+    label: v.label,
+    filled: true
+  })), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontStyle: "italic"
+    }
+  }, "cliquez une dimension pour l'enseignement et la réorientation")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 12,
+      marginTop: 28,
+      paddingTop: 22,
+      borderTop: `1px solid ${T.hair}`
+    }
+  }, /*#__PURE__*/React.createElement(Cta, {
+    primary: true,
+    onClick: () => go("arbre")
+  }, "Voir la vie des recommandations →"), /*#__PURE__*/React.createElement(Cta, {
+    onClick: () => go("home")
+  }, "Retour à l'accueil")), d && /*#__PURE__*/React.createElement(Drawer, {
+    onClose: () => setSel(null),
+    eyebrow: "Dimension des pactes",
+    title: d.name,
+    accent: VERD[d.verdict].color
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      display: "inline-block",
+      fontSize: 12.5,
+      fontWeight: 600,
+      color: VERD[d.verdict].color,
+      background: `${VERD[d.verdict].color}16`,
+      padding: "5px 12px",
+      borderRadius: 5
+    }
+  }, VERD[d.verdict].label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderTop: `1px solid ${T.hair}`,
+      marginTop: 18,
+      paddingTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.inkSoft,
+      fontWeight: 600,
+      marginBottom: 6
+    }
+  }, "Premier enseignement"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 15.5,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, d.ens)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: `${T.bleu}0A`,
+      border: `1px solid ${T.bleu}22`,
+      borderRadius: 8,
+      padding: "14px 16px",
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 6
+    }
+  }, "↻ Réorientation"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 15,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, d.reo))));
+}
+
+/* ========================= ACCUEIL =============================== */
+
+function SubjectChainSVG() {
+  const labels = ["Pompiers", "SAMU", "Préfecture", "Associations"];
+  const xs = [26, 76, 126, 176];
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 202 64",
+    width: "100%",
+    height: "64",
+    style: {
+      maxWidth: 220
+    }
+  }, xs.slice(0, -1).map((x, i) => /*#__PURE__*/React.createElement("line", {
+    key: i,
+    x1: x + 9,
+    y1: 24,
+    x2: xs[i + 1] - 9,
+    y2: 24,
+    stroke: T.hair,
+    strokeWidth: "1.5"
+  })), xs.map((x, i) => {
+    const hot = i === 3;
+    return /*#__PURE__*/React.createElement("g", {
+      key: i
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: x,
+      cy: 24,
+      r: 9,
+      fill: hot ? T.bleu : "none",
+      stroke: hot ? T.bleu : T.inkSoft,
+      strokeWidth: "1.6",
+      className: hot ? "pulse" : ""
+    }), /*#__PURE__*/React.createElement("text", {
+      x: x,
+      y: 52,
+      textAnchor: "middle",
+      fontFamily: "Inter, sans-serif",
+      fontSize: "7.5",
+      fontWeight: hot ? 700 : 500,
+      fill: hot ? T.bleu : T.inkSoft
+    }, labels[i]));
+  }));
+}
+function SubjectPactSVG() {
+  return /*#__PURE__*/React.createElement("svg", {
+    viewBox: "0 0 202 84",
+    width: "100%",
+    height: "84",
+    style: {
+      maxWidth: 220
+    }
+  }, /*#__PURE__*/React.createElement("rect", {
+    x: 8,
+    y: 6,
+    width: 78,
+    height: 26,
+    rx: 6,
+    fill: "none",
+    stroke: T.inkSoft,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: 47,
+    y: 23,
+    textAnchor: "middle",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "9",
+    fontWeight: "600",
+    fill: T.ink
+  }, "État"), /*#__PURE__*/React.createElement("rect", {
+    x: 116,
+    y: 6,
+    width: 78,
+    height: 26,
+    rx: 6,
+    fill: "none",
+    stroke: T.inkSoft,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: 155,
+    y: 23,
+    textAnchor: "middle",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "9",
+    fontWeight: "600",
+    fill: T.ink
+  }, "Collectivités"), /*#__PURE__*/React.createElement("line", {
+    x1: 47,
+    y1: 32,
+    x2: 86,
+    y2: 58,
+    stroke: T.bleu,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("line", {
+    x1: 155,
+    y1: 32,
+    x2: 116,
+    y2: 58,
+    stroke: T.bleu,
+    strokeWidth: "1.4"
+  }), /*#__PURE__*/React.createElement("rect", {
+    x: 56,
+    y: 56,
+    width: 90,
+    height: 24,
+    rx: 6,
+    fill: `${T.bleu}10`,
+    stroke: T.bleu,
+    strokeWidth: "1.6"
+  }), /*#__PURE__*/React.createElement("text", {
+    x: 101,
+    y: 72,
+    textAnchor: "middle",
+    fontFamily: "Inter, sans-serif",
+    fontSize: "8.5",
+    fontWeight: "600",
+    fill: T.bleu
+  }, "Moyens partagés"));
+}
+function Home({
+  go
+}) {
+  const cards = [{
+    view: "arbre",
+    num: "I",
+    subject: "Les associations dans la gestion de crise",
+    art: /*#__PURE__*/React.createElement(SubjectChainSVG, null),
+    quoi: "Quand une crise majeure survient, les services publics (pompiers, SAMU, préfecture) ne sont pas seuls. Des associations agréées — Croix-Rouge, Protection civile — apportent des bénévoles formés : secours, mise à l'abri, soutien aux victimes. Elles sont un maillon reconnu de la chaîne de secours.",
+    regard: "Le rapport retrace la vie de chaque recommandation passée : ce qu'elle est devenue, ce qu'elle a produit.",
+    cta: "Suivre la vie des recommandations →"
+  }, {
+    view: "bilan",
+    num: "II",
+    subject: "Les pactes capacitaires",
+    art: /*#__PURE__*/React.createElement(SubjectPactSVG, null),
+    quoi: "Répondre à une catastrophe demande des moyens qu'aucun échelon seul ne peut posséder. Un pacte capacitaire organise qui achète, entretient et partage quels moyens, pour les mettre en commun et éviter les doublons.",
+    regard: "Le rapport tire les premiers enseignements du dispositif, dimension par dimension, et propose des réorientations.",
+    cta: "Ouvrir le bilan d'étape →"
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 1040,
+      margin: "0 auto",
+      padding: "clamp(28px,6vw,80px) clamp(20px,4vw,48px)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      letterSpacing: ".24em",
+      textTransform: "uppercase",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 14
+    }
+  }, "IHEMI · Sécurité civile"), /*#__PURE__*/React.createElement("h1", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontWeight: 500,
+      fontSize: "clamp(32px,5.6vw,58px)",
+      lineHeight: 1.03,
+      margin: 0,
+      letterSpacing: "-0.015em",
+      maxWidth: 780
+    }
+  }, "Quand les rapports d'auditeurs évaluent l'action publique"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: "clamp(16px,2.2vw,21px)",
+      color: T.inkSoft,
+      maxWidth: 730,
+      marginTop: 20,
+      lineHeight: 1.55
+    }
+  }, "Au-delà de la recommandation, les rapports d'auditeurs ", /*#__PURE__*/React.createElement("em", null, "évaluent"), " : ils retracent la vie des préconisations et tirent le bilan des dispositifs engagés. Ils étendent à l'action publique le réflexe que la sécurité civile applique à ses opérations — le retour d'expérience. Deux sujets, d'abord expliqués simplement, puis passés au crible de ce regard réflexif."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+      gap: 18,
+      marginTop: 42
+    }
+  }, cards.map(c => /*#__PURE__*/React.createElement("div", {
+    key: c.view,
+    className: "card-rise",
+    style: {
+      background: T.paper,
+      border: `1px solid ${T.hair}`,
+      borderRadius: 12,
+      padding: "26px 26px 24px",
+      display: "flex",
+      flexDirection: "column"
+    },
+    onMouseEnter: e => {
+      e.currentTarget.style.transform = "translateY(-3px)";
+      e.currentTarget.style.boxShadow = "0 14px 36px rgba(22,22,61,0.10)";
+    },
+    onMouseLeave: e => {
+      e.currentTarget.style.transform = "none";
+      e.currentTarget.style.boxShadow = "none";
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      gap: 12
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 11,
+      fontWeight: 600,
+      letterSpacing: ".1em",
+      textTransform: "uppercase",
+      color: T.inkSoft
+    }
+  }, "Volet ", c.num), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontWeight: 600,
+      fontSize: 24,
+      lineHeight: 1.15,
+      margin: "4px 0 0",
+      color: T.ink,
+      maxWidth: 230
+    }
+  }, c.subject)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flexShrink: 0,
+      paddingTop: 4
+    }
+  }, c.art)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.bleu,
+      fontWeight: 600,
+      marginBottom: 5
+    }
+  }, "De quoi s'agit-il ?"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontSize: 14,
+      color: T.ink,
+      lineHeight: 1.55,
+      margin: 0
+    }
+  }, c.quoi)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      background: T.ground,
+      borderRadius: 8,
+      padding: "12px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      textTransform: "uppercase",
+      letterSpacing: ".08em",
+      color: T.inkSoft,
+      fontWeight: 600,
+      marginBottom: 4
+    }
+  }, "Le regard de l'auditeur"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontSize: 14.5,
+      color: T.ink,
+      lineHeight: 1.5,
+      margin: 0
+    }
+  }, c.regard)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 18
+    }
+  }, /*#__PURE__*/React.createElement(Cta, {
+    primary: true,
+    onClick: () => go(c.view)
+  }, c.cta))))), /*#__PURE__*/React.createElement("p", {
+    style: {
+      fontFamily: "Spectral, Georgia, serif",
+      fontStyle: "italic",
+      fontSize: 15,
+      color: T.inkSoft,
+      marginTop: 34,
+      maxWidth: 700,
+      lineHeight: 1.5
+    }
+  }, "Deux sujets, deux objets d'évaluation — la vie de recommandations, le bilan d'un dispositif — et une même thèse : la sécurité civile qui s'évalue elle-même."));
+}
+
+/* ============================ APP =============================== */
+
+function App() {
+  const [view, setView] = useState("home");
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: T.ground,
+      minHeight: "100vh",
+      color: T.ink,
+      fontFamily: "Inter, system-ui, sans-serif"
+    }
+  }, /*#__PURE__*/React.createElement(Fonts, null), view !== "home" && /*#__PURE__*/React.createElement("div", {
+    style: {
+      borderBottom: `1px solid ${T.hair}`,
+      background: T.paper
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: 1160,
+      margin: "0 auto",
+      padding: "12px clamp(20px,4vw,48px)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: 12,
+      flexWrap: "wrap"
+    }
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: () => setView("home"),
+    style: {
+      background: "transparent",
+      border: "none",
+      cursor: "pointer",
+      fontFamily: "Inter, sans-serif",
+      fontSize: 11,
+      fontWeight: 600,
+      letterSpacing: ".14em",
+      textTransform: "uppercase",
+      color: T.bleu
+    }
+  }, "Évaluation de l'action publique · IHEMI"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 4
+    }
+  }, /*#__PURE__*/React.createElement(NavTab, {
+    label: "Accueil",
+    active: false,
+    onClick: () => setView("home")
+  }), /*#__PURE__*/React.createElement(NavTab, {
+    label: "I · Associations",
+    active: view === "arbre",
+    onClick: () => setView("arbre")
+  }), /*#__PURE__*/React.createElement(NavTab, {
+    label: "II · Pactes capacitaires",
+    active: view === "bilan",
+    onClick: () => setView("bilan")
+  })))), view === "home" && /*#__PURE__*/React.createElement(Home, {
+    go: setView
+  }), view === "arbre" && /*#__PURE__*/React.createElement(VieLongitudinal, {
+    go: setView
+  }), view === "bilan" && /*#__PURE__*/React.createElement(BilanRadial, {
+    go: setView
+  }));
+}
+function NavTab({
+  label,
+  active,
+  onClick
+}) {
+  return /*#__PURE__*/React.createElement("button", {
+    onClick: onClick,
+    style: {
+      background: active ? T.bleu : "transparent",
+      color: active ? "#fff" : T.inkSoft,
+      border: active ? "none" : `1px solid ${T.hair}`,
+      borderRadius: 6,
+      padding: "6px 12px",
+      cursor: "pointer",
+      fontFamily: "Inter, sans-serif",
+      fontSize: 12,
+      fontWeight: 600
+    }
+  }, label);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
